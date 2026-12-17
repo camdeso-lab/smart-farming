@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Greenhouse Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌿 Smart Greenhouse</h1>
+            <div class="credentials">
+                <input type="text" id="aio-user" placeholder="Adafruit Username">
+                <input type="password" id="aio-key" placeholder="Adafruit IO Key">
+                <button id="connect-btn">Connect</button>
+            </div>
+            <div id="status-indicator" class="disconnected">Disconnected</div>
+        </header>
+
+        <main>
+            <!-- Live Data Section -->
+            <section class="panel live-data">
+                <h2>Live Sensor Data</h2>
+                <div class="sensor-grid">
+                    <div class="sensor-card">
+                        <h3>Temperature</h3>
+                        <div class="value" id="val-temp">-- °C</div>
+                    </div>
+                    <div class="sensor-card">
+                        <h3>Humidity</h3>
+                        <div class="value" id="val-hum">-- %</div>
+                    </div>
+                    <div class="sensor-card">
+                        <h3>Soil Moisture</h3>
+                        <div class="value" id="val-soil">-- %</div>
+                    </div>
+                    <div class="sensor-card">
+                        <h3>Light Level</h3>
+                        <div class="value" id="val-light">-- Lux</div>
+                    </div>
+                    <div class="sensor-card">
+                        <h3>CO2 Level</h3>
+                        <div class="value" id="val-eco2">-- ppm</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control Section -->
+            <section class="panel controls">
+                <div class="control-header">
+                    <h2>Remote Control</h2>
+                    <div class="toggle-container">
+                        <span>Auto</span>
+                        <label class="switch">
+                            <input type="checkbox" id="mode-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <span>Manual</span>
+                    </div>
+                </div>
+                
+                <div class="control-grid disabled" id="manual-controls">
+                    <div class="control-card">
+                        <h3>Water Pump</h3>
+                        <button id="btn-pump-on" class="btn-on">Turn ON</button>
+                        <button id="btn-pump-off" class="btn-off">Turn OFF</button>
+                    </div>
+                    <div class="control-card">
+                        <h3>Ventilation Fans</h3>
+                        <input type="range" id="slider-fan" min="0" max="255" value="0">
+                        <span id="val-fan-speed">0 (Off)</span>
+                    </div>
+                    <div class="control-card">
+                        <h3>Grow Lights</h3>
+                        <input type="range" id="slider-led" min="0" max="255" value="0">
+                        <span id="val-led-speed">0 (Off)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section class="panel settings">
+                <div class="control-header">
+                    <h2>Target Settings</h2>
+                    <button id="btn-save-settings" class="btn-primary">Apply Settings</button>
+                </div>
+                <div class="settings-grid">
+                    <div class="setting-card">
+                        <label for="input-target-moisture">Soil Moisture Target (%)</label>
+                        <input type="number" id="input-target-moisture" value="20" min="0" max="100">
+                    </div>
+                    <div class="setting-card">
+                        <label for="input-target-temp">Air Temp Target (°C)</label>
+                        <input type="number" id="input-target-temp" value="29" min="0" max="50">
+                        <small class="helper-text">Fans regulate ±3°C around target</small>
+                    </div>
+                    <div class="setting-card">
+                        <label for="input-target-hum">Max Humidity (%)</label>
+                        <input type="number" id="input-target-hum" value="60" min="0" max="100">
+                        <small class="helper-text">Forces ventilation</small>
+                    </div>
+                    <div class="setting-card">
+                        <label for="input-target-lux">Light Target (Lux)</label>
+                        <input type="number" id="input-target-lux" value="1000" min="0" max="65000">
+                    </div>
+                    <div class="setting-card">
+                        <label for="input-target-eco2">Max eCO2 (ppm)</label>
+                        <input type="number" id="input-target-eco2" value="600" min="400" max="60000">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="panel charts">
+                <div class="chart-header">
+                    <h2>Historical Data</h2>
+                    <select id="timeframe-select">
+                        <option value="1">Last 1 Hour</option>
+                        <option value="24" selected>Last 24 Hours</option>
+                        <option value="168">Last 7 Days</option>
+                    </select>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <canvas id="chart-soil-temp"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-light-co2"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
